@@ -14,7 +14,7 @@ const NoteState = (props) => {
   const token = localStorage.getItem('token');
   console.log('Token:', token ? 'exists' : 'missing');
   
-  const response = await fetch(`http://localhost:3000/api/notes/fetchAllNotes`, {
+  const response = await fetch(`https://inotebook-6wdb.vercel.app/api/notes/fetchAllNotes`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -37,7 +37,7 @@ const NoteState = (props) => {
   //ADD A NOTES...
   const addNotes = async (title, description, tag) => {
     console.log("concainate a new note");
-    const response = await fetch(`http://localhost:3000/api/notes/addNotes`, {
+    const response = await fetch(`https://inotebook-6wdb.vercel.app/api/notes/addNotes`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -55,7 +55,7 @@ const NoteState = (props) => {
   const deleteNotes = async (id) => {
     alert("Confirm to Delete the Note");
     console.log("deleting Notes " + id);
-    const response = await fetch(`http://localhost:3000/api/notes/deleteNotes/${id}`, {
+    const response = await fetch(`https://inotebook-6wdb.vercel.app/api/notes/deleteNotes/${id}`, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
@@ -73,7 +73,7 @@ const NoteState = (props) => {
 
   // EDIT A NOTES
   const editNotes = async (id, title, description, tag) => {
-    const response = await fetch(`http://localhost:3000/api/notes/updateNotes/${id}`, {
+    const response = await fetch(`https://inotebook-6wdb.vercel.app/api/notes/updateNotes/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
