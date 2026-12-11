@@ -41,6 +41,7 @@ function App() {
             
             <Routes>
 
+              <Route exact path="/" element={<Home showAlert={showAlert} />} />
               <Route path="/Home" element={<Home showAlert={showAlert} />} />
               <Route path="/About" element={<About />} />
               <Route path="/login" element={<Login showAlert={showAlert} />} /> 
