@@ -7,7 +7,7 @@ const Login = (props) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const response = await fetch(`http://localhost:3000/api/auth/checkData`, {
+    const response = await fetch(`https://inotebook-6wdb.vercel.app/api/auth/checkData`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
