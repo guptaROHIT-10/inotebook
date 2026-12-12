@@ -1,4 +1,5 @@
 import React from "react";
+import { useRef, useEffect } from "react";
 import noteContext from "../context/noteContext";
 import { useContext, useState } from "react";
 
@@ -21,8 +22,82 @@ const AddNotes = (props) => {
   const onChange = (e) => {
     setNote({ ...note, [e.target.name]: e.target.value });
   };
+
+  // Inside your AddNotes component, right below your existing useState for `note`:
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef(null);
+  const baseDescriptionRef = useRef("");
+
+  // Stop mic automatically if the user leaves the page
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+    };
+  }, []);
+
+  const toggleListening = () => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      alert(
+        "Voice typing is not supported in this browser. Please use Chrome or Edge.",
+      );
+      return;
+    }
+
+    // Stop if already listening
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true; // Keeps listening until you stop it
+    recognition.interimResults = true; // Shows words live as you speak
+    recognition.lang = "en-IN"; // Change to "en-US" or "hi-IN" if needed
+
+    // Save whatever is already typed so voice text appends to it
+    baseDescriptionRef.current = note.description;
+
+    recognition.onstart = () => {
+      setIsListening(true);
+    };
+
+    recognition.onresult = (event) => {
+      let transcript = "";
+      for (let i = 0; i < event.results.length; i++) {
+        transcript += event.results[i][0].transcript;
+      }
+
+      const prefix = baseDescriptionRef.current
+        ? baseDescriptionRef.current.trim() + " "
+        : "";
+
+      setNote((prevNote) => ({
+        ...prevNote,
+        description: prefix + transcript,
+      }));
+    };
+
+    recognition.onerror = (event) => {
+      console.error("Speech recognition error:", event.error);
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    recognitionRef.current = recognition;
+    recognition.start();
+  };
   return (
     <div>
+      
       <div className="container my-4">
         <div className="card shadow-sm border-0 rounded-4 p-4 p-md-5 bg-white">
           {/* Header */}
@@ -73,24 +148,46 @@ const AddNotes = (props) => {
               </div>
             </div>
 
-            {/* Description as Textarea */}
+            {/* Description with Live Voice Input */}
             <div className="mb-4">
-              <label
-                htmlFor="description"
-                className="form-label fw-semibold small text-secondary"
-              >
-                Description
-              </label>
-              <textarea
-                className="form-control fs-6 rounded-3"
-                id="description"
-                name="description"
-                rows="3"
-                value={note.description}
-                onChange={onChange}
-                placeholder="Write your note here (minimum 5 characters)..."
-              />
-            </div>
+        <div className="d-flex justify-content-between align-items-center mb-2">
+          <label
+            htmlFor="description"
+            className="form-label fw-semibold small text-secondary mb-0"
+          >
+            Description
+          </label>
+
+          <button
+            type="button"
+            onClick={toggleListening}
+            className={`btn btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-2 ${
+              isListening ? "btn-danger shadow-sm" : "btn-outline-secondary"
+            }`}
+          >
+            <i
+              className={`fas ${isListening ? "fa-stop-circle" : "fa-microphone"}`}
+            ></i>
+            {isListening ? "Listening... (Click to Stop)" : "Speak to Type"}
+          </button>
+        </div>
+
+        <textarea
+          className={`form-control fs-6 rounded-3 ${
+            isListening ? "border-danger shadow-sm" : ""
+          }`}
+          id="description"
+          name="description"
+          rows="3"
+          value={note.description}
+          onChange={onChange}
+          placeholder={
+            isListening
+              ? "Listening... start speaking now"
+              : "Write your note here (minimum 5 characters)..."
+          }
+        />
+      </div>
 
             {/* Submit Button */}
             <div className="d-flex justify-content-end">

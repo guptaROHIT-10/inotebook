@@ -5,9 +5,12 @@ const SignUp = (props) => {
   let history = useNavigate();
   const [data, setdata] = useState({ name: "", email: "", password: "" });
 
+  // const host = "http://localhost:3000";
+  const host = "https://inotebook-6wdb.vercel.app";
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const response = await fetch(`https://inotebook-6wdb.vercel.app/api/auth/storeData`, {
+    const response = await fetch(`${host}/api/auth/storeData`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

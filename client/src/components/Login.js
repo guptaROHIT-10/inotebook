@@ -2,12 +2,17 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const Login = (props) => {
+
+  // const host = "http://localhost:3000";
+  const host = "https://inotebook-6wdb.vercel.app";
+
+  
   let history = useNavigate();
   const [data, setdata] = useState({ email: "", password: "" });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const response = await fetch(`https://inotebook-6wdb.vercel.app/api/auth/checkData`, {
+    const response = await fetch(`${host}/api/auth/checkData`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
