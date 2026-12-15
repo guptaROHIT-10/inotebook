@@ -15,6 +15,7 @@ const SignUp = (props) => {
       headers: {
         "Content-Type": "application/json",
       },
+      credentials: "include",
       body: JSON.stringify({
         name: data.name,
         email: data.email,
@@ -24,10 +25,8 @@ const SignUp = (props) => {
     const json = await response.json();
     console.log(json);
 
-    // Save the auth token and redirect
-    if (json.authToken) {
-      // or json.authtoken or json.token (based on backend)
-      localStorage.setItem("token", json.authToken);
+    if (json.success) {
+      props.setIsAuthenticated(true);
       history("/Home");
       props.showAlert("success", "Successful Signup");
     } else {

@@ -1,9 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-const About = () => {
-  const isLoggedIn = Boolean(localStorage.getItem("token"));
-
+const About = ({ isAuthenticated }) => {
   return (
     <div className="bg-light min-vh-100 py-5">
       <div className="container">
@@ -167,7 +165,7 @@ const About = () => {
             Fast, distraction-free cloud note-taking built for everyday clarity.
           </p>
           <div className="d-flex justify-content-center gap-3 flex-wrap">
-            {isLoggedIn ? (
+            {isAuthenticated ? (
               <Link
                 to="/Home"
                 className="btn btn-danger px-4 py-2 rounded-3 fw-semibold shadow-sm"

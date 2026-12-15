@@ -1,7 +1,7 @@
 import "./App.css";
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "./components/Navbar";
 import Home from "./components/Home";
 import About from "./components/About";
@@ -12,6 +12,29 @@ import SignUp from "./components/SignUp";
 
 function App() {
   const [alert, setAlert] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const host = "http://localhost:3000";
+
+  useEffect(() => {
+    const checkAuthentication = async () => {
+      try {
+        const response = await fetch(`${host}/api/auth/getData`, {
+          method: "POST",
+          credentials: "include",
+        });
+        setIsAuthenticated(response.ok);
+      } catch (error) {
+        console.error("Authentication check failed:", error);
+        setIsAuthenticated(false);
+      } finally {
+        setAuthChecked(true);
+      }
+    };
+
+    checkAuthentication();
+  }, []);
+
   const showAlert = (type, Message) => {
     setAlert({
       type: type,
@@ -34,17 +57,67 @@ function App() {
             title="NoteVault"
             navbarMode="dark"
             bgMode="dark"
+            isAuthenticated={isAuthenticated}
+            authChecked={authChecked}
+            setIsAuthenticated={setIsAuthenticated}
           />
           <Alert alert={alert} />
           <div className="container">
             <Routes>
-              <Route exact path="/" element={<Home showAlert={showAlert} />} />
-              <Route path="/Home" element={<Home showAlert={showAlert} />} />
-              <Route path="/About" element={<About />} />
-              <Route path="/login" element={<Login showAlert={showAlert} />} />
+              <Route
+                exact
+                path="/"
+                element={
+                  <Home
+                    showAlert={showAlert}
+                    isAuthenticated={isAuthenticated}
+                    authChecked={authChecked}
+                    setIsAuthenticated={setIsAuthenticated}
+                  />
+                }
+              />
+              <Route
+                path="/Home"
+                element={
+                  <Home
+                    showAlert={showAlert}
+                    isAuthenticated={isAuthenticated}
+                    authChecked={authChecked}
+                    setIsAuthenticated={setIsAuthenticated}
+                  />
+                }
+              />
+              <Route
+                path="/About"
+                element={
+                  <About
+                    isAuthenticated={isAuthenticated}
+                    authChecked={authChecked}
+                    setIsAuthenticated={setIsAuthenticated}
+                  />
+                }
+              />
+              <Route
+                path="/login"
+                element={
+                  <Login
+                    showAlert={showAlert}
+                    isAuthenticated={isAuthenticated}
+                    authChecked={authChecked}
+                    setIsAuthenticated={setIsAuthenticated}
+                  />
+                }
+              />
               <Route
                 path="/signup"
-                element={<SignUp showAlert={showAlert} />}
+                element={
+                  <SignUp
+                    showAlert={showAlert}
+                    isAuthenticated={isAuthenticated}
+                    authChecked={authChecked}
+                    setIsAuthenticated={setIsAuthenticated}
+                  />
+                }
               />
             </Routes>
           </div>

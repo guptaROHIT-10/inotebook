@@ -9,14 +9,17 @@ connectToMongo();
 const app = express()
 const port =  3000 || process.env.REACT_APP_API_URL;
 // const port = 3000;
-var cors = require('cors')
+const cors = require('cors')
+const cookieParser = require('cookie-parser');
 
-// app.use(cors({
-//     origin: "https://inotebook-nine-woad.vercel.app",
-//     methods: ["GET", "POST", "PUT", "DELETE"],
-//     credentials: true
-// }));
-app.use(cors());
+app.use(cors({
+    origin: [
+        "http://localhost:5001",
+        "https://inotebook-nine-woad.vercel.app"
+    ],
+    credentials: true
+}));
+app.use(cookieParser());
 app.use(express.json())
 
 //Avilable Routes

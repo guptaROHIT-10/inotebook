@@ -5,10 +5,24 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 const Navbar = (props) => {
   let history = useNavigate();
 
-  const handleClick = () => {
-    localStorage.removeItem("token");
-    history("/Login");
-    props.showAlert("success", "Successful Logout");
+  const handleClick = async () => {
+    const host = "https://inotebook-6wdb.vercel.app"
+    // const host = "http://localhost:3000";
+    try {
+      const response = await fetch(`${host}/api/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!response.ok) {
+        throw new Error("Logout failed");
+      }
+      props.setIsAuthenticated(false);
+      history("/Login");
+      props.showAlert("success", "Successful Logout");
+    } catch (error) {
+      console.error("Logout failed:", error);
+      props.showAlert("danger", "Unable to log out");
+    }
   };
   let location = useLocation();
   React.useEffect(() => {
@@ -69,7 +83,7 @@ const Navbar = (props) => {
             </li>
           </ul>
 
-          {!localStorage.getItem("token") ? (
+          {props.authChecked && !props.isAuthenticated ? (
             <div className="d-flex align-items-center gap-2 mt-2 mt-lg-0">
               <Link
                 to="/Login"
@@ -84,14 +98,14 @@ const Navbar = (props) => {
                 Sign Up
               </Link>
             </div>
-          ) : (
+          ) : props.authChecked ? (
             <button
               className="btn btn-outline-danger btn-sm px-3 py-2 rounded-3 fw-semibold mt-2 mt-lg-0"
               onClick={handleClick}
             >
               Logout
             </button>
-          )}
+          ) : null}
         </div>
       </div>
     </nav>

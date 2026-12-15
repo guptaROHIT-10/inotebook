@@ -17,14 +17,14 @@ const Login = (props) => {
       headers: {
         "Content-Type": "application/json",
       },
+      credentials: "include",
       body: JSON.stringify({ email: data.email, password: data.password }),
     });
     const json = await response.json();
     console.log(json);
 
     if (json.success) {
-      // Save the auth token and redirect
-      localStorage.setItem("token", json.authToken);
+      props.setIsAuthenticated(true);
       history("/Home");
       props.showAlert("success", "Successful Login");
     } else {

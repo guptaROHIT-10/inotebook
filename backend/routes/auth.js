@@ -5,6 +5,10 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 var fetchUser = require('../middleware/fetchUser');
 const { body, validationResult } = require('express-validator');
+const {
+   cookieOptions,
+   clearCookieOptions
+} = require('../config/cookieOptions');
 
 
 // | Term        | What it means                            |
@@ -55,17 +59,10 @@ router.post('/storeData',
          };
 
          const JWT_SECRET = process.env.MY_JWT_TOKEN;
-         const authToken = jwt.sign(data, JWT_SECRET);
+         const authToken = jwt.sign(data, JWT_SECRET, { expiresIn: "7d" });
 
-         res.status(201).json({
-            message: "User created successfully",
-            authToken,
-            user: {
-               id: user.id,
-               name: user.name,
-               email: user.email
-            }
-         });
+         res.cookie("token", authToken, cookieOptions);
+         res.status(201).json({ success: true });
 
       } catch (error) {
          console.error(error);
@@ -106,9 +103,10 @@ router.post('/checkData',
             }
          }
          const JWT_SECRET = process.env.MY_JWT_TOKEN;
-         const authToken = jwt.sign(data, JWT_SECRET);
+         const authToken = jwt.sign(data, JWT_SECRET, { expiresIn: "7d" });
          success = true;
-         res.json({ success, authToken })
+         res.cookie("token", authToken, cookieOptions);
+         res.json({ success })
       } catch (error) {
          console.error(error);
          res.status(500).json({ error: "Server Error", details: error.message });
@@ -118,10 +116,7 @@ router.post('/checkData',
 
 //ROUTE 03: get user Detail... take the authtoken from the storeData and put on the headers 
 //http://localhost:3000/api/auth/getData
-router.post('/getData', fetchUser, [
-   body('email').isEmail(),
-   body('password').isLength({ min: 6 }).exists()
-], async (req, res) => {
+router.post('/getData', fetchUser, async (req, res) => {
    try {
       const userId = req.user.id;
       const user = await User.findById(userId).select("-password");
@@ -131,4 +126,11 @@ router.post('/getData', fetchUser, [
       res.status(500).json({ error: "Server Error", details: error.message });
    }
 });
+
+// ROUTE 04: clear authentication cookie...
+router.post('/logout', (req, res) => {
+   res.clearCookie("token", clearCookieOptions);
+   res.json({ success: true });
+});
+
     module.exports = router;

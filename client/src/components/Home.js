@@ -4,12 +4,16 @@ import NoteState from '../context/noteState'
 
 
 const Home = (props) => {
-  const {showAlert} = props;
+  const {showAlert, isAuthenticated, authChecked} = props;
    return (
     <div>
       
       <NoteState>
-        <Notes showAlert={showAlert}/>
+        <Notes
+          showAlert={showAlert}
+          isAuthenticated={isAuthenticated}
+          authChecked={authChecked}
+        />
       </NoteState>
 
     </div>

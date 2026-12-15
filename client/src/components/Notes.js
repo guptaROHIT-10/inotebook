@@ -9,13 +9,16 @@ const Notes = (props) => {
   let history = useNavigate();
 
   useEffect(() => {
-    if (localStorage.getItem("token")) {
+    if (!props.authChecked) {
+      return;
+    }
+    if (props.isAuthenticated) {
       getNotes();
     } else {
       history("/Login");
     }
     // eslint-disable-next-line
-  }, []);
+  }, [props.authChecked, props.isAuthenticated, history]);
 
   const ref = useRef(null);
   const refClose = useRef(null);

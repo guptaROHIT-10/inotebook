@@ -7,19 +7,15 @@ const NoteState = (props) => {
   const initialNotes = [];
 
   const [notes, setnotes] = useState(initialNotes);
-  
 
 
   //get all Notes...
   const getNotes = async () => {
-  const token = localStorage.getItem('token');
-  console.log('Token:', token ? 'exists' : 'missing');
-  
   const response = await fetch(`${host}/api/notes/fetchAllNotes`, {
     method: "GET",
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
-      "auth-token": token,
     },
   });
   console.log('Response status:', response.status);  
@@ -40,9 +36,9 @@ const NoteState = (props) => {
     console.log("concainate a new note");
     const response = await fetch(`${host}/api/notes/addNotes`, {
       method: 'POST',
+      credentials: "include",
       headers: {
         'Content-Type': 'application/json',
-        "auth-token": localStorage.getItem('token')
       },
       body: JSON.stringify({ title, description, tag })
     });
@@ -58,10 +54,9 @@ const NoteState = (props) => {
     console.log("deleting Notes " + id);
     const response = await fetch(`${host}/api/notes/deleteNotes/${id}`, {
       method: "DELETE",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
-        "auth-token": localStorage.getItem('token')
-        // use the auth-token of get data...
       },
     });
     const json = await response.json();
@@ -76,10 +71,9 @@ const NoteState = (props) => {
   const editNotes = async (id, title, description, tag) => {
     const response = await fetch(`${host}/api/notes/updateNotes/${id}`, {
       method: "PUT",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
-        "auth-token": localStorage.getItem('token'),
-        // use the auth-token of get data...
       },
       body: JSON.stringify({ title, description, tag }),
 
