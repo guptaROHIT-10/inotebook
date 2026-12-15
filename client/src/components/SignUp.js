@@ -5,8 +5,10 @@ const SignUp = (props) => {
   let history = useNavigate();
   const [data, setdata] = useState({ name: "", email: "", password: "" });
 
-  // const host = "http://localhost:3000";
-  const host = "https://inotebook-6wdb.vercel.app";
+const host =
+  window.location.hostname === "localhost"
+    ? "http://localhost:3000"
+    : "https://inotebook-6wdb.vercel.app";
 
   const handleSubmit = async (e) => {
     e.preventDefault();

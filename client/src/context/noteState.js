@@ -2,8 +2,12 @@ import React, { useState } from "react";
 import NoteContext from "./noteContext";
 
 const NoteState = (props) => {
-  // const host = "http://localhost:3000";
-  const host = "https://inotebook-6wdb.vercel.app";
+  
+const host =
+  window.location.hostname === "localhost"
+    ? "http://localhost:3000"
+    : "https://inotebook-6wdb.vercel.app";
+
   const initialNotes = [];
 
   const [notes, setnotes] = useState(initialNotes);

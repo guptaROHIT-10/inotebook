@@ -6,7 +6,10 @@ const express = require('express')
 connectToMongo();
 
 
-const app = express()
+const app = express();
+
+app.set('trust proxy', 1);
+
 const port =  3000 || process.env.REACT_APP_API_URL;
 // const port = 3000;
 const cors = require('cors')

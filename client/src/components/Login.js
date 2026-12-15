@@ -3,8 +3,10 @@ import { useNavigate } from "react-router-dom";
 
 const Login = (props) => {
 
-  // const host = "http://localhost:3000";
-  const host = "https://inotebook-6wdb.vercel.app";
+const host =
+  window.location.hostname === "localhost"
+    ? "http://localhost:3000"
+    : "https://inotebook-6wdb.vercel.app";
 
   
   let history = useNavigate();

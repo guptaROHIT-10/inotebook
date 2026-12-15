@@ -6,8 +6,11 @@ const Navbar = (props) => {
   let history = useNavigate();
 
   const handleClick = async () => {
-    const host = "https://inotebook-6wdb.vercel.app"
-    // const host = "http://localhost:3000";
+    const host =
+  window.location.hostname === "localhost"
+    ? "http://localhost:3000"
+    : "https://inotebook-6wdb.vercel.app";
+    
     try {
       const response = await fetch(`${host}/api/auth/logout`, {
         method: "POST",

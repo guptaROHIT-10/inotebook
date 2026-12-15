@@ -12,5 +12,9 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs"
+  "type": "commonjs",
+  "dependencies": {
+    "baseline-browser-mapping": "^2.11.44",
+    "caniuse-lite": "^1.0.30001833"
+  }
 }

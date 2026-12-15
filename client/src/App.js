@@ -14,7 +14,11 @@ function App() {
   const [alert, setAlert] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
-  const host = "http://localhost:3000";
+
+ const host =
+  window.location.hostname === "localhost"
+    ? "http://localhost:3000"
+    : "https://inotebook-6wdb.vercel.app";
 
   useEffect(() => {
     const checkAuthentication = async () => {
@@ -33,6 +37,7 @@ function App() {
     };
 
     checkAuthentication();
+    // eslint-disable-next-line 
   }, []);
 
   const showAlert = (type, Message) => {
