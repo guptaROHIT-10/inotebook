@@ -30,8 +30,10 @@ const Notes = (props) => {
     etag: "",
   });
 
+  // State for viewing a full long note in a modal
+  const [viewNote, setViewNote] = useState(null);
+
   const updateNote = (currentNote) => {
-    console.log("upadte button clicked");
     ref.current.click();
     setNote({
       id: currentNote._id,
@@ -39,23 +41,26 @@ const Notes = (props) => {
       edescription: currentNote.description,
       etag: currentNote.tag,
     });
-    props.showAlert("success", "Successful Updated");
   };
 
   const handleClick = (e) => {
-    console.log("clickhandle");
     editNotes(note.id, note.etitle, note.edescription, note.etag);
     refClose.current.click();
     setNote({ id: "", etitle: "", edescription: "", etag: "" });
+    if (props.showAlert) {
+      props.showAlert("success", "Successfully Updated");
+    }
   };
 
   const onChange = (e) => {
     setNote({ ...note, [e.target.name]: e.target.value });
   };
+
   return (
     <>
       <AddNotes />
 
+      {/* Hidden Trigger for Edit Modal */}
       <button
         ref={ref}
         type="button"
@@ -65,6 +70,8 @@ const Notes = (props) => {
       >
         Edit Note
       </button>
+
+      {/* Edit Note Modal */}
       <div
         className="modal fade"
         id="exampleModal"
@@ -74,7 +81,6 @@ const Notes = (props) => {
       >
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content border-0 shadow-lg rounded-4">
-            {/* Header */}
             <div className="modal-header border-0 px-4 pt-4 pb-2">
               <div>
                 <h5
@@ -95,7 +101,6 @@ const Notes = (props) => {
               ></button>
             </div>
 
-            {/* Body */}
             <div className="modal-body px-4 py-3">
               <form>
                 <div className="mb-3">
@@ -128,7 +133,7 @@ const Notes = (props) => {
                     placeholder="Min length should be 5"
                     id="edescription"
                     name="edescription"
-                    rows="3"
+                    rows="4"
                     value={note.edescription}
                     onChange={onChange}
                   />
@@ -154,7 +159,6 @@ const Notes = (props) => {
               </form>
             </div>
 
-            {/* Footer */}
             <div className="modal-footer border-0 px-4 pb-4 pt-2 gap-2">
               <button
                 ref={refClose}
@@ -176,18 +180,62 @@ const Notes = (props) => {
         </div>
       </div>
 
-      <div className="container row my-3">
-        <h4>Your Notes: </h4>
-        <div className="container">
-          <small>{notes.length === 0 && "Sorry! No Notes To Display"}</small>
+      {/* Full Note Reader Modal */}
+      {viewNote && (
+        <div
+          className="modal d-block"
+          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+          onClick={() => setViewNote(null)}
+        >
+          <div
+            className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-content border-0 shadow-lg rounded-4">
+              <div className="modal-header border-0 px-4 pt-4">
+                <div>
+                  <span className="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 mb-2">
+                    #{viewNote.tag || "General"}
+                  </span>
+                  <h4 className="modal-title fw-bold">{viewNote.title}</h4>
+                </div>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setViewNote(null)}
+                ></button>
+              </div>
+              <div className="modal-body px-4 pb-4">
+                <p
+                  className="text-secondary mb-0"
+                  style={{ whiteSpace: "pre-line", lineHeight: 1.7 }}
+                >
+                  {viewNote.description}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
+      )}
 
-        {Array.isArray(notes) &&
-          notes.map((note) => {
-            return (
-              <NoteItem key={note._id} updateNote={updateNote} note={note} />
-            );
-          })}
+      {/* 3-Column Balanced Notes Grid */}
+      <div className="container my-4">
+        <h4 className="fw-bold mb-3">Your Notes:</h4>
+        {notes.length === 0 && (
+          <p className="text-muted small">Sorry! No Notes To Display</p>
+        )}
+
+        <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+          {Array.isArray(notes) &&
+            notes.map((note) => (
+              <NoteItem
+                key={note._id}
+                updateNote={updateNote}
+                onViewNote={setViewNote}
+                note={note}
+              />
+            ))}
+        </div>
       </div>
     </>
   );
