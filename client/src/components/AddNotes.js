@@ -178,7 +178,7 @@ const AddNotes = (props) => {
           }`}
           id="description"
           name="description"
-          rows="3"
+          rows="6"
           value={note.description}
           onChange={onChange}
           placeholder={
