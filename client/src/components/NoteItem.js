@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import noteContext from "../context/noteContext";
 
 const getTagStyle = (tag = "") => {
@@ -9,10 +9,35 @@ const getTagStyle = (tag = "") => {
   return { badge: "bg-danger text-danger", border: "#dc3545" };
 };
 
+const formatDate = (rawDate) => {
+  if (!rawDate) return "";
+  const date = new Date(rawDate);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+};
+
 const NoteItem = ({ note, updateNote, onViewNote }) => {
   const { deleteNotes } = useContext(noteContext);
+  const [copied, setCopied] = useState(false);
+
   const tagStyle = getTagStyle(note.tag);
   const isLong = note.description && note.description.length > 180;
+  const formattedDate = formatDate(note.date || note.createdAt);
+
+  const handleCopy = async () => {
+    const textToCopy = `${note.title}\n\n${note.description}`;
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (err) {
+      console.error("Failed to copy note:", err);
+    }
+  };
 
   return (
     <div className="col">
@@ -26,7 +51,7 @@ const NoteItem = ({ note, updateNote, onViewNote }) => {
         onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
       >
         <div className="card-body d-flex flex-column p-4">
-          {/* Header */}
+          {/* Header: Title + Copy / Edit / Delete Icons */}
           <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
             <h5
               className="card-title fw-bold text-dark mb-0 text-break"
@@ -36,6 +61,16 @@ const NoteItem = ({ note, updateNote, onViewNote }) => {
               {note.title}
             </h5>
             <div className="d-flex align-items-center gap-2 flex-shrink-0">
+              <i
+                className={
+                  copied
+                    ? "fas fa-check text-success"
+                    : "far fa-copy text-secondary"
+                }
+                role="button"
+                title={copied ? "Copied!" : "Copy note"}
+                onClick={handleCopy}
+              ></i>
               <i
                 className="far fa-edit text-secondary"
                 role="button"
@@ -75,13 +110,18 @@ const NoteItem = ({ note, updateNote, onViewNote }) => {
             </button>
           )}
 
-          {/* Footer pushed to bottom */}
-          <div className="mt-auto pt-2 border-top border-light d-flex justify-content-between align-items-center">
+          {/* Footer: Tag Pill + Formatted Date */}
+          <div className="mt-auto pt-2 border-top border-light d-flex justify-content-between align-items-center gap-2">
             <span
               className={`badge ${tagStyle.badge} bg-opacity-10 rounded-pill px-3 py-2 fw-semibold`}
             >
               #{note.tag || "General"}
             </span>
+            {formattedDate && (
+              <small className="text-muted" style={{ fontSize: "0.75rem" }}>
+                {formattedDate}
+              </small>
+            )}
           </div>
         </div>
       </div>
