@@ -1,21 +1,28 @@
 import React, { useEffect, useRef } from "react";
 
-// --- Easy Configuration Constants ---
+// --- Desktop Configuration Constants ---
 const PARTICLE_COUNT = 110;
 const PARTICLE_COLOR = "255, 182, 193"; // Light pink (RGB) for dynamic opacity
-const MIN_RADIUS = 1.0; // Base petal radius in px (crisp & tiny)
+const MIN_RADIUS = 1.0;
 const MAX_RADIUS = 2.0;
-const MIN_SPEED = 0.5;  // Brisk downward fall (px/frame)
+const MIN_SPEED = 0.8;  // Desktop fall speed (px per 60fps frame)
 const MAX_SPEED = 1.0;
 const MIN_OPACITY = 0.2;
 const MAX_OPACITY = 0.65;
-const WIND_DRIFT = 0.35; // Slight horizontal drift
+const WIND_DRIFT = 0.35;
+
+// --- Mobile Configuration Constants (width < 768px) ---
+const MOBILE_BREAKPOINT = 768;
+const MOBILE_PARTICLE_COUNT = 45;
+const MOBILE_MIN_SPEED = 0.7;
+const MOBILE_MAX_SPEED = 1.0;
+const MOBILE_WIND_DRIFT = 0.2;
 
 // --- Cursor / Touch Interaction Constants ---
-const INTERACTION_RADIUS = 160; // Distance (px) flowers react to your cursor/finger
-const POINTER_STRENGTH = 0.22;  // How strongly flowers drift with your movement
-const GLOBAL_BREEZE = 0.015;    // Subtle screen-wide wind nudge in move direction
-const VELOCITY_DAMPING = 0.94;  // Smooth slowdown back to normal fall (0.9 - 0.98)
+const INTERACTION_RADIUS = 160;
+const POINTER_STRENGTH = 0.22;
+const GLOBAL_BREEZE = 0.015;
+const VELOCITY_DAMPING = 0.94;
 
 const FlowerBackground = () => {
   const canvasRef = useRef(null);
@@ -32,9 +39,10 @@ const FlowerBackground = () => {
     let animationFrameId = null;
     let width = window.innerWidth;
     let height = window.innerHeight;
+    let isMobile = width < MOBILE_BREAKPOINT;
     let particles = [];
+    let lastTime = 0;
 
-    // Tracks cursor / finger position and movement velocity
     const pointer = {
       x: null,
       y: null,
@@ -45,25 +53,44 @@ const FlowerBackground = () => {
       active: false,
     };
 
-    const createParticle = (startRandomY = true) => ({
-      x: Math.random() * width,
-      y: startRandomY ? Math.random() * height : -10,
-      radius: MIN_RADIUS + Math.random() * (MAX_RADIUS - MIN_RADIUS),
-      speed: MIN_SPEED + Math.random() * (MAX_SPEED - MIN_SPEED),
-      opacity: MIN_OPACITY + Math.random() * (MAX_OPACITY - MIN_OPACITY),
-      swayAmp: 0.3 + Math.random() * 0.7,
-      swaySpeed: 0.015 + Math.random() * 0.025,
-      swayOffset: Math.random() * Math.PI * 2,
-      rotation: Math.random() * Math.PI * 2,
-      rotationSpeed: (Math.random() - 0.5) * 0.03,
-      vx: 0, // Extra horizontal velocity from cursor/touch
-      vy: 0, // Extra vertical velocity from cursor/touch
+    const getConfig = () => ({
+      count: isMobile ? MOBILE_PARTICLE_COUNT : PARTICLE_COUNT,
+      minSpeed: isMobile ? MOBILE_MIN_SPEED : MIN_SPEED,
+      maxSpeed: isMobile ? MOBILE_MAX_SPEED : MAX_SPEED,
+      windDrift: isMobile ? MOBILE_WIND_DRIFT : WIND_DRIFT,
+      interactionRadius: isMobile ? 120 : INTERACTION_RADIUS,
+      pointerStrength: isMobile ? 0.16 : POINTER_STRENGTH,
     });
+
+    const createParticle = (startRandomY = true) => {
+      const cfg = getConfig();
+      return {
+        x: Math.random() * width,
+        y: startRandomY ? Math.random() * height : -10,
+        radius: MIN_RADIUS + Math.random() * (MAX_RADIUS - MIN_RADIUS),
+        speed: cfg.minSpeed + Math.random() * (cfg.maxSpeed - cfg.minSpeed),
+        opacity: MIN_OPACITY + Math.random() * (MAX_OPACITY - MIN_OPACITY),
+        swayAmp: 0.3 + Math.random() * 0.7,
+        swaySpeed: 0.015 + Math.random() * 0.025,
+        swayOffset: Math.random() * Math.PI * 2,
+        rotation: Math.random() * Math.PI * 2,
+        rotationSpeed: (Math.random() - 0.5) * 0.03,
+        vx: 0,
+        vy: 0,
+      };
+    };
+
+    const initParticles = () => {
+      const { count } = getConfig();
+      particles = Array.from({ length: count }, () => createParticle(true));
+    };
 
     const resizeCanvas = () => {
       const dpr = window.devicePixelRatio || 1;
+      const prevIsMobile = isMobile;
       width = window.innerWidth;
       height = window.innerHeight;
+      isMobile = width < MOBILE_BREAKPOINT;
 
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -71,17 +98,15 @@ const FlowerBackground = () => {
       canvas.style.height = `${height}px`;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
 
-    const initParticles = () => {
-      particles = Array.from({ length: PARTICLE_COUNT }, () =>
-        createParticle(true)
-      );
+      // Re-init particles if crossing between mobile and desktop sizes
+      if (prevIsMobile !== isMobile) {
+        initParticles();
+      }
     };
 
     const updatePointer = (x, y) => {
       if (pointer.lastX !== null && pointer.lastY !== null) {
-        // Clamp velocity so very fast swipes stay smooth and graceful
         pointer.vx = Math.max(-25, Math.min(25, x - pointer.lastX));
         pointer.vy = Math.max(-25, Math.min(25, y - pointer.lastY));
       }
@@ -92,14 +117,11 @@ const FlowerBackground = () => {
       pointer.active = true;
     };
 
-    const handleMouseMove = (e) => {
-      updatePointer(e.clientX, e.clientY);
-    };
+    const handleMouseMove = (e) => updatePointer(e.clientX, e.clientY);
 
     const handleTouchMove = (e) => {
       if (e.touches && e.touches.length > 0) {
-        const touch = e.touches[0];
-        updatePointer(touch.clientX, touch.clientY);
+        updatePointer(e.touches[0].clientX, e.touches[0].clientY);
       }
     };
 
@@ -115,7 +137,6 @@ const FlowerBackground = () => {
       ctx.rotate(p.rotation);
       ctx.fillStyle = `rgba(${PARTICLE_COLOR}, ${p.opacity})`;
 
-      // 5 tiny petals arranged around the center
       const petalDist = p.radius * 1.15;
       for (let i = 0; i < 5; i++) {
         const angle = (i * Math.PI * 2) / 5;
@@ -130,7 +151,6 @@ const FlowerBackground = () => {
         ctx.fill();
       }
 
-      // Subtle brighter center dot
       ctx.fillStyle = `rgba(255, 240, 245, ${Math.min(p.opacity + 0.15, 0.8)})`;
       ctx.beginPath();
       ctx.arc(0, 0, p.radius * 0.55, 0, Math.PI * 2);
@@ -139,54 +159,56 @@ const FlowerBackground = () => {
       ctx.restore();
     };
 
-    const updateAndDraw = () => {
+    const updateAndDraw = (timestamp) => {
       if (document.hidden) {
+        lastTime = 0;
         animationFrameId = requestAnimationFrame(updateAndDraw);
         return;
       }
 
+      // Normalize movement to 60fps so 90Hz/120Hz phones aren't faster than laptops
+      if (!lastTime) lastTime = timestamp;
+      const dt = Math.min((timestamp - lastTime) / 16.667, 2);
+      lastTime = timestamp;
+
+      const cfg = getConfig();
       ctx.clearRect(0, 0, width, height);
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
-        // React to cursor / finger movement
         if (pointer.active) {
           const dx = p.x - pointer.x;
           const dy = p.y - pointer.y;
           const dist = Math.hypot(dx, dy);
 
-          if (dist < INTERACTION_RADIUS) {
-            const influence = 1 - dist / INTERACTION_RADIUS;
-            p.vx += pointer.vx * influence * POINTER_STRENGTH;
-            p.vy += pointer.vy * influence * POINTER_STRENGTH;
-            p.rotationSpeed += (pointer.vx * 0.002) * influence;
+          if (dist < cfg.interactionRadius) {
+            const influence = 1 - dist / cfg.interactionRadius;
+            p.vx += pointer.vx * influence * cfg.pointerStrength;
+            p.vy += pointer.vy * influence * cfg.pointerStrength;
+            p.rotationSpeed += pointer.vx * 0.002 * influence;
           }
 
-          // Subtle whole-screen breeze in your swipe direction
           p.vx += pointer.vx * GLOBAL_BREEZE;
           p.vy += pointer.vy * GLOBAL_BREEZE * 0.5;
         }
 
-        // Apply extra velocity and smoothly damp it back toward 0
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vx *= VELOCITY_DAMPING;
-        p.vy *= VELOCITY_DAMPING;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        const damp = Math.pow(VELOCITY_DAMPING, dt);
+        p.vx *= damp;
+        p.vy *= damp;
 
-        // Keep spin gentle
-        p.rotationSpeed *= 0.98;
+        p.rotationSpeed *= Math.pow(0.98, dt);
         if (Math.abs(p.rotationSpeed) < 0.015) {
-          p.rotationSpeed += p.rotationSpeed >= 0 ? 0.0005 : -0.0005;
+          p.rotationSpeed += (p.rotationSpeed >= 0 ? 0.0005 : -0.0005) * dt;
         }
 
-        // Normal brisk fall + sine-wave sway + slight wind drift
-        p.swayOffset += p.swaySpeed;
-        p.y += p.speed;
-        p.x += Math.sin(p.swayOffset) * p.swayAmp + WIND_DRIFT;
-        p.rotation += p.rotationSpeed;
+        p.swayOffset += p.swaySpeed * dt;
+        p.y += p.speed * dt;
+        p.x += (Math.sin(p.swayOffset) * p.swayAmp + cfg.windDrift) * dt;
+        p.rotation += p.rotationSpeed * dt;
 
-        // Seamless wrap around viewport edges
         const pad = p.radius * 4;
         if (p.y > height + pad) {
           p.y = -pad;
@@ -204,9 +226,8 @@ const FlowerBackground = () => {
         drawTinyFlower(p);
       }
 
-      // Fade out pointer velocity when you stop moving
-      pointer.vx *= 0.85;
-      pointer.vy *= 0.85;
+      pointer.vx *= Math.pow(0.85, dt);
+      pointer.vy *= Math.pow(0.85, dt);
 
       animationFrameId = requestAnimationFrame(updateAndDraw);
     };
@@ -215,7 +236,9 @@ const FlowerBackground = () => {
       if (document.hidden && animationFrameId) {
         cancelAnimationFrame(animationFrameId);
         animationFrameId = null;
+        lastTime = 0;
       } else if (!document.hidden && !animationFrameId) {
+        lastTime = 0;
         animationFrameId = requestAnimationFrame(updateAndDraw);
       }
     };
