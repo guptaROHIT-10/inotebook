@@ -8,17 +8,19 @@ import About from "./components/About";
 import NoteState from "./context/noteState";
 import Alert from "./components/Alert";
 import Login from "./components/Login";
-import SignUp from "./components/SignUp"; 
+import SignUp from "./components/SignUp";
+
+import FlowerBackground from "./components/FlowerBackground";
 
 function App() {
   const [alert, setAlert] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
 
- const host =
-  window.location.hostname === "localhost"
-    ? "http://localhost:3000"
-    : "https://inotebook-6wdb.vercel.app";
+  const host =
+    window.location.hostname === "localhost"
+      ? "http://localhost:3000"
+      : "https://inotebook-6wdb.vercel.app";
 
   useEffect(() => {
     const checkAuthentication = async () => {
@@ -37,7 +39,7 @@ function App() {
     };
 
     checkAuthentication();
-    // eslint-disable-next-line 
+    // eslint-disable-next-line
   }, []);
 
   const showAlert = (type, Message) => {
@@ -57,74 +59,80 @@ function App() {
     <>
       <NoteState>
         <BrowserRouter>
-          <Navbar
-            showAlert={showAlert}
-            title="NoteVault"
-            navbarMode="dark"
-            bgMode="dark"
-            isAuthenticated={isAuthenticated}
-            authChecked={authChecked}
-            setIsAuthenticated={setIsAuthenticated}
-          />
-          <Alert alert={alert} />
-          <div className="container">
-            <Routes>
-              <Route
-                exact
-                path="/"
-                element={
-                  <Home
-                    showAlert={showAlert}
-                    isAuthenticated={isAuthenticated}
-                    authChecked={authChecked}
-                    setIsAuthenticated={setIsAuthenticated}
-                  />
-                }
+          <div style={{ backgroundColor: "#ffffff", minHeight: "100vh" }}>
+            <FlowerBackground />
+
+            <div style={{ position: "relative", zIndex: 1 }}>
+              <Navbar
+                showAlert={showAlert}
+                title="NoteVault"
+                navbarMode="dark"
+                bgMode="dark"
+                isAuthenticated={isAuthenticated}
+                authChecked={authChecked}
+                setIsAuthenticated={setIsAuthenticated}
               />
-              <Route
-                path="/Home"
-                element={
-                  <Home
-                    showAlert={showAlert}
-                    isAuthenticated={isAuthenticated}
-                    authChecked={authChecked}
-                    setIsAuthenticated={setIsAuthenticated}
+              <Alert alert={alert} />
+              <div className="container">
+                <Routes>
+                  <Route
+                    exact
+                    path="/"
+                    element={
+                      <Home
+                        showAlert={showAlert}
+                        isAuthenticated={isAuthenticated}
+                        authChecked={authChecked}
+                        setIsAuthenticated={setIsAuthenticated}
+                      />
+                    }
                   />
-                }
-              />
-              <Route
-                path="/About"
-                element={
-                  <About
-                    isAuthenticated={isAuthenticated}
-                    authChecked={authChecked}
-                    setIsAuthenticated={setIsAuthenticated}
+                  <Route
+                    path="/Home"
+                    element={
+                      <Home
+                        showAlert={showAlert}
+                        isAuthenticated={isAuthenticated}
+                        authChecked={authChecked}
+                        setIsAuthenticated={setIsAuthenticated}
+                      />
+                    }
                   />
-                }
-              />
-              <Route
-                path="/login"
-                element={
-                  <Login
-                    showAlert={showAlert}
-                    isAuthenticated={isAuthenticated}
-                    authChecked={authChecked}
-                    setIsAuthenticated={setIsAuthenticated}
+                  <Route
+                    path="/About"
+                    element={
+                      <About
+                        isAuthenticated={isAuthenticated}
+                        authChecked={authChecked}
+                        setIsAuthenticated={setIsAuthenticated}
+                      />
+                    }
                   />
-                }
-              />
-              <Route
-                path="/signup"
-                element={
-                  <SignUp
-                    showAlert={showAlert}
-                    isAuthenticated={isAuthenticated}
-                    authChecked={authChecked}
-                    setIsAuthenticated={setIsAuthenticated}
+                  <Route
+                    path="/login"
+                    element={
+                      <Login
+                        showAlert={showAlert}
+                        isAuthenticated={isAuthenticated}
+                        authChecked={authChecked}
+                        setIsAuthenticated={setIsAuthenticated}
+                      />
+                    }
                   />
-                }
-              />
-            </Routes>
+                  <Route
+                    path="/signup"
+                    element={
+                      <SignUp
+                        showAlert={showAlert}
+                        isAuthenticated={isAuthenticated}
+                        authChecked={authChecked}
+                        setIsAuthenticated={setIsAuthenticated}
+                      />
+                    }
+                  />
+                </Routes>
+              </div>
+            </div>
           </div>
         </BrowserRouter>
       </NoteState>
